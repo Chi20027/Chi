@@ -1,0 +1,626 @@
+<title>Dọn Sạch Bãi Biển</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap">
+<style>
+/* Layout: navy night-sea frame; the beach is a framed sand tile whose top edge is a drifting wave line. */
+:root{
+  --navy-900:#0B1F3A; --navy-800:#102B4E; --navy-700:#1A3F6B;
+  --teal:#1FB5A8; --teal-soft:#7FD8CF; --teal-deep:#0A6A62;
+  --coral:#FF6F59; --coral-ink:#B3321E;
+  --sand:#F1DFB8; --sand-light:#FBF1D8; --sand-deep:#E0C58A;
+  --ink:#10233E; --text:#F7EBD0; --muted:#A9BCD0;
+  --f-head:"Lora",Georgia,"Times New Roman",serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--navy-900);color:var(--text);
+  font-family:var(--f-body);font-size:16px;line-height:1.5;
+  overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+}
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding-block:12px}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;overflow-y:auto;overflow-x:hidden}
+#sPlay{overflow:hidden;gap:10px}
+.eyebrow{margin:0;font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-soft)}
+h1,h2{font-family:var(--f-head);font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,10vw,2.9rem)}
+.intro{display:flex;flex-direction:column;gap:10px;padding:10px 4px 0}
+.intro .lead{margin:0;max-width:34ch;color:var(--muted)}
+
+/* sand panel + waves */
+.sand{position:relative;margin-top:auto;background:var(--sand);color:var(--ink);border-radius:22px;overflow:hidden;padding:64px 18px 18px;display:flex;flex-direction:column;gap:16px}
+.waves{position:absolute;left:0;right:0;top:0;height:46px;overflow:hidden;pointer-events:none;z-index:1}
+.wv{position:absolute;top:0;left:0;display:block;max-width:none}
+.wv-back{animation:wave-b 22s linear infinite}
+.wv-front{animation:wave-a 14s linear infinite}
+@keyframes wave-a{to{transform:translateX(-1200px)}}
+@keyframes wave-b{from{transform:translateX(-1200px)}to{transform:translateX(0)}}
+.w-back{fill:var(--navy-700)}
+.w-front{fill:var(--teal)}
+.w-foam{fill:none;stroke:var(--sand-light);stroke-width:3;stroke-linecap:round}
+
+/* legend */
+.legend{display:grid;gap:12px}
+.lg{display:grid;gap:6px}
+.lg h3{margin:0;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.lg.do h3{color:var(--teal-deep)}
+.lg.dont h3{color:var(--coral-ink)}
+.icons{display:flex;gap:10px;flex-wrap:wrap}
+.sprite{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 1.5px rgba(16,35,62,.25))}
+.rules{margin:0;font-size:.9rem}
+
+/* buttons */
+.btn{appearance:none;border:0;border-radius:14px;min-height:54px;padding:0 24px;font:700 1.05rem var(--f-body);cursor:pointer;background:var(--coral);color:var(--navy-900);touch-action:manipulation}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:focus-visible{outline:3px solid var(--navy-900);outline-offset:3px}
+.best{margin:0;text-align:center;font-size:.9rem;font-weight:500}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;padding:2px 4px 0}
+.st{display:flex;flex-direction:column}
+.st.r{align-items:flex-end}
+.st.t{align-items:center}
+.st span{font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.st b{font:700 1.9rem/1.1 var(--f-head);font-variant-numeric:tabular-nums}
+.st.t b{font-size:2.3rem}
+.bar{height:8px;border-radius:99px;background:var(--navy-700);overflow:hidden;margin:0 4px}
+.bar i{display:block;height:100%;background:var(--teal);transform-origin:left;transform:scaleX(1)}
+#sPlay.low .st.t b{color:var(--coral)}
+#sPlay.low .bar i{background:var(--coral)}
+
+/* field */
+.field{
+  position:relative;flex:1;min-height:300px;border-radius:22px;overflow:hidden;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  background-color:var(--sand);
+  background-image:radial-gradient(rgba(16,35,62,.07) 1px,transparent 1.6px),linear-gradient(180deg,var(--sand-deep) 0,var(--sand) 22%,var(--sand-light) 100%);
+  background-size:18px 18px,100% 100%;
+}
+.field.shake{animation:shake .28s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.field::after{content:"";position:absolute;inset:0;border-radius:22px;box-shadow:inset 0 0 0 0 var(--coral);pointer-events:none;transition:box-shadow .25s;z-index:3}
+.field.flash::after{box-shadow:inset 0 0 0 6px var(--coral)}
+
+.item{position:absolute;z-index:2;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;transform:rotate(var(--r,0deg));animation:pop .22s ease-out}
+.item svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(16,35,62,.28))}
+.item:focus-visible{outline:3px solid var(--navy-900);border-radius:50%}
+@keyframes pop{from{transform:scale(.3) rotate(var(--r,0deg));opacity:0}to{transform:scale(1) rotate(var(--r,0deg));opacity:1}}
+.item.crab{animation:pop .22s ease-out,scuttle .9s ease-in-out .22s infinite alternate}
+@keyframes scuttle{from{transform:translateX(-10px) rotate(var(--r,0deg))}to{transform:translateX(10px) rotate(var(--r,0deg))}}
+.item.hit{animation:hit .25s ease-out forwards;pointer-events:none}
+.item.oops{animation:oops .3s ease-out forwards;pointer-events:none}
+.item.drift{animation:drift-out .4s ease-out forwards;pointer-events:none}
+.item.fade{animation:fade-out .4s ease-out forwards;pointer-events:none}
+@keyframes hit{to{transform:scale(1.6) rotate(var(--r,0deg));opacity:0}}
+@keyframes oops{40%{transform:scale(1.25) rotate(calc(var(--r,0deg) + 15deg))}to{transform:scale(.6) rotate(var(--r,0deg));opacity:0}}
+@keyframes drift-out{to{transform:translateY(-34px) scale(.7) rotate(var(--r,0deg));opacity:0}}
+@keyframes fade-out{to{opacity:0}}
+
+.floaty{position:absolute;z-index:4;pointer-events:none;font:700 1.2rem var(--f-head);text-shadow:0 1px 0 var(--sand-light);animation:rise .8s ease-out forwards;white-space:nowrap}
+.floaty.good{color:var(--teal-deep)}
+.floaty.bad{color:var(--coral-ink)}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-36px);opacity:0}}
+
+.cd{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(241,223,184,.8)}
+.cd b{font:700 5.5rem/1 var(--f-head);color:var(--ink)}
+.cd span{font-weight:600;color:var(--ink)}
+
+/* end screen */
+.endhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:6px 4px 0}
+.endhead h2{font-size:1.7rem}
+.endhead h2:focus{outline:none}
+.endhead p{margin:0;color:var(--muted);max-width:34ch}
+.scorebox{text-align:center}
+.scorebox .n{display:block;font:700 3.2rem/1 var(--f-head);font-variant-numeric:tabular-nums;color:var(--ink)}
+.scorebox .l{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.rec{margin:2px 0 0;font-weight:600;color:var(--coral-ink);font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stats div{text-align:center;padding:4px 6px}
+.stats div+div{border-left:1px solid var(--sand-deep)}
+.stats b{display:block;font:700 1.5rem var(--f-head);font-variant-numeric:tabular-nums}
+.stats span{display:block;font-size:.75rem;line-height:1.3}
+.ach{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0;padding:0;list-style:none}
+.ach li{background:var(--navy-900);color:var(--sand-light);border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:600}
+.fact{background:var(--sand-light);border:1px solid var(--sand-deep);border-radius:16px;padding:14px 16px}
+.fact h3{margin:0 0 4px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep)}
+.fact p{margin:0}
+.actions{display:grid;gap:10px}
+
+@media (prefers-reduced-motion:reduce){
+  .wv,.item,.item.crab,.floaty,.field.shake{animation:none}
+  .item.hit,.item.oops,.item.drift,.item.fade{animation:none;opacity:0}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Rác nhựa: màu lạnh (xanh, trắng) -->
+  <symbol id="s-bottle" viewBox="0 0 64 64">
+    <rect x="26" y="3" width="12" height="8" rx="2" fill="#3A86C8" stroke="#0B1F3A" stroke-width="2.5"/>
+    <path d="M27 11h10v6c0 3 7 6 7 12v27a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V29c0-6 7-9 7-12z" fill="#BFE9F2" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="21.2" y="35" width="21.6" height="10" fill="#3A86C8"/>
+  </symbol>
+  <symbol id="s-bag" viewBox="0 0 64 64">
+    <path d="M20 22c0-10 6-14 8-14M44 22c0-10-6-14-8-14" fill="none" stroke="#0B1F3A" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M16 22h32l4 34a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#EFF6F8" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M24 30l-2 24M34 28l1 26M42 30l3 22" fill="none" stroke="#9FB8C4" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="s-straw" viewBox="0 0 64 64">
+    <path d="M16 56L34 22q3-6 9-8l5-2" fill="none" stroke="#0B1F3A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 56L34 22q3-6 9-8l5-2" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 56L34 22q3-6 9-8l5-2" fill="none" stroke="#3A86C8" stroke-width="6.5" stroke-linecap="butt" stroke-dasharray="5 8"/>
+  </symbol>
+  <symbol id="s-cup" viewBox="0 0 64 64">
+    <path d="M37 14l6-11" fill="none" stroke="#0B1F3A" stroke-width="5" stroke-linecap="round"/>
+    <path d="M37 14l6-11" fill="none" stroke="#3A86C8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M16 21h32l-4 37a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z" fill="#DDF1F5" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="14" y="14" width="36" height="8" rx="3" fill="#3A86C8" stroke="#0B1F3A" stroke-width="2.5"/>
+    <path d="M20.5 38h23" stroke="#3A86C8" stroke-width="5"/>
+  </symbol>
+  <symbol id="s-cap" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="22" fill="#3A86C8" stroke="#0B1F3A" stroke-width="2.5"/>
+    <circle cx="32" cy="32" r="18.5" fill="none" stroke="#0B1F3A" stroke-width="3" stroke-dasharray="3 4" opacity=".4"/>
+    <circle cx="32" cy="32" r="11" fill="#6FAEE0"/>
+  </symbol>
+  <!-- Sinh vật biển: màu ấm (san hô, hồng, cam) -->
+  <symbol id="s-crab" viewBox="0 0 64 64">
+    <path d="M16 28l7 7M48 28l-7 7M16 44l-9 6M21 49l-6 8M48 44l9 6M43 49l6 8" fill="none" stroke="#0B1F3A" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="12" cy="22" r="8" fill="#F26B4F" stroke="#0B1F3A" stroke-width="2.5"/>
+    <circle cx="52" cy="22" r="8" fill="#F26B4F" stroke="#0B1F3A" stroke-width="2.5"/>
+    <path d="M26 30v-8M38 30v-8" stroke="#0B1F3A" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="32" cy="40" rx="18" ry="12" fill="#F26B4F" stroke="#0B1F3A" stroke-width="2.5"/>
+    <circle cx="26" cy="20" r="3.5" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="2"/>
+    <circle cx="38" cy="20" r="3.5" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="2"/>
+  </symbol>
+  <symbol id="s-shell" viewBox="0 0 64 64">
+    <path d="M24 56h16l-2 6H26z" fill="#F6C9B8" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M32 6C16 6 5 22 8 40c1 8 6 14 12 16h24c6-2 11-8 12-16C59 22 48 6 32 6z" fill="#F6C9B8" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M32 54L13 24M32 54L22 13M32 54V9M32 54L42 13M32 54L51 24" fill="none" stroke="#C98E7A" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="s-star" viewBox="0 0 64 64">
+    <polygon points="32,6 38.5,24.5 58,25.5 42.8,37.6 47.8,57 32,46 16.2,57 21.2,37.6 6,25.5 25.5,24.5" fill="#F59E42" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="#FFD9A0"><circle cx="32" cy="22" r="2"/><circle cx="46" cy="32" r="2"/><circle cx="18" cy="32" r="2"/><circle cx="40" cy="47" r="2"/><circle cx="24" cy="47" r="2"/></g>
+  </symbol>
+  <symbol id="s-mini" viewBox="0 0 24 24">
+    <polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21.5 12,17.5 5.5,21.5 7.5,14 2,9.5 9,9"/>
+  </symbol>
+</svg>
+
+<div class="app">
+
+  <section class="screen" id="sStart">
+    <header class="intro">
+      <p class="eyebrow">Phú Quốc · 45 giây</p>
+      <h1>Dọn Sạch Bãi Biển</h1>
+      <p class="lead">Rác nhựa đang dạt vào bãi cát. Nhặt thật nhanh, nhưng đừng làm phiền các loài sống ở đây.</p>
+    </header>
+    <div class="sand">
+      <div class="waves"></div>
+      <div class="legend">
+        <div class="lg do">
+          <h3>Chạm để nhặt rác nhựa</h3>
+          <div class="icons">
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="chai nhựa"><use href="#s-bottle"/></svg>
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="túi nilon"><use href="#s-bag"/></svg>
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="ống hút"><use href="#s-straw"/></svg>
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="cốc nhựa"><use href="#s-cup"/></svg>
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="nắp chai"><use href="#s-cap"/></svg>
+          </div>
+        </div>
+        <div class="lg dont">
+          <h3>Đừng chạm cua, vỏ sò, sao biển</h3>
+          <div class="icons">
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="cua"><use href="#s-crab"/></svg>
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="vỏ sò"><use href="#s-shell"/></svg>
+            <svg class="sprite" viewBox="0 0 64 64" aria-label="sao biển"><use href="#s-star"/></svg>
+          </div>
+        </div>
+      </div>
+      <p class="rules">Nhặt đúng được 10 điểm. Nhặt liên tiếp không nhầm sẽ được thêm điểm. Chạm nhầm sinh vật biển bị trừ 15 điểm.</p>
+      <button class="btn" id="startBtn" type="button">Bắt đầu</button>
+      <p class="best" id="bestLine" hidden></p>
+    </div>
+  </section>
+
+  <section class="screen" id="sPlay" hidden>
+    <div class="hud">
+      <div class="st"><span>Điểm</span><b id="scoreVal">0</b></div>
+      <div class="st t"><span>Giây</span><b id="timeVal">45</b></div>
+      <div class="st r"><span>Chuỗi</span><b id="streakVal">0</b></div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="field" id="field">
+      <div class="waves"></div>
+      <div class="cd" id="cd" hidden><b id="cdNum">3</b><span>Sẵn sàng!</span></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sEnd" hidden>
+    <header class="endhead">
+      <p class="eyebrow">Hết giờ</p>
+      <div id="badge"></div>
+      <h2 id="badgeName" tabindex="-1">Huy hiệu</h2>
+      <p id="badgeDesc"></p>
+    </header>
+    <div class="sand">
+      <div class="waves"></div>
+      <div class="scorebox">
+        <span class="l">Điểm của bạn</span>
+        <span class="n" id="endScore">0</span>
+        <p class="rec" id="endRec" hidden></p>
+      </div>
+      <div class="stats">
+        <div><b id="stCollected">0</b><span>Rác đã nhặt</span></div>
+        <div><b id="stMist">0</b><span>Chạm nhầm</span></div>
+        <div><b id="stMissed">0</b><span>Rác trôi ra biển</span></div>
+      </div>
+      <ul class="ach" id="ach" hidden></ul>
+      <div class="fact">
+        <h3 id="factLabel">Bạn có biết?</h3>
+        <p id="factText"></p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="replayBtn" type="button">Chơi lại</button>
+        <button class="btn ghost" id="homeBtn" type="button">Về màn hình chính</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var GAME_MS = 45000;
+var KEY = 'phuquoc-don-bai-best';
+
+var TRASH = [
+  {id:'s-bottle', name:'chai nhựa'},
+  {id:'s-bag',    name:'túi nilon'},
+  {id:'s-straw',  name:'ống hút'},
+  {id:'s-cup',    name:'cốc nhựa'},
+  {id:'s-cap',    name:'nắp chai'}
+];
+var WILD = [
+  {id:'s-crab',  type:'crab',  name:'cua'},
+  {id:'s-shell', type:'shell', name:'vỏ sò'},
+  {id:'s-star',  type:'star',  name:'sao biển'}
+];
+var WILD_NAME = {crab:'cua', shell:'vỏ sò', star:'sao biển'};
+
+var FACTS = {
+  crab: [
+    'Nhiều loài cua đào hang làm thông thoáng nền cát, và nhiều loài ăn xác sinh vật chết nên góp phần giữ bãi biển sạch.',
+    'Hang cua trên bãi cát rất dễ bị giẫm nát. Đi chậm và tránh đào bới giúp chúng giữ được nhà.'
+  ],
+  shell: [
+    'Nhiều loài cua ẩn sĩ dùng vỏ ốc rỗng làm nhà. Nhặt vỏ về làm kỷ niệm có thể lấy mất nhà của chúng.',
+    'Vỏ sò, vỏ ốc vỡ dần và góp phần tạo nên cát của bãi biển. Để chúng nằm lại là cách giữ bãi cát khỏe.'
+  ],
+  star: [
+    'Sao biển di chuyển bằng các chân ống nhỏ và rất nhạy cảm khi bị nhấc lên khỏi nước. Chỉ nên ngắm, không bắt.',
+    'Nhiều loài sao biển ăn các sinh vật nhỏ dưới đáy biển, góp phần giữ cân bằng cho hệ sinh thái.'
+  ],
+  general: [
+    'Chai nhựa có thể tồn tại hàng trăm năm trước khi phân rã hoàn toàn. Mang bình nước dùng lại là cách giảm rác dễ nhất.',
+    'Rùa biển có thể nhầm túi nilon với sứa và ăn phải. Một chiếc túi vải dùng lại giúp giảm nguy cơ đó.',
+    'Nhựa vỡ thành các hạt rất nhỏ gọi là vi nhựa. Chúng đi vào chuỗi thức ăn của sinh vật biển.',
+    'Nắp chai, ống hút và túi nilon thuộc nhóm rác thường gặp khi dọn bãi biển trên khắp thế giới.',
+    'Lưới đánh cá bị bỏ lại trên biển có thể làm rùa và cá bị mắc kẹt. Mang lưới cũ về bờ là việc ai cũng nên làm.',
+    'Phú Quốc có Vườn quốc gia và nằm trong khu dự trữ sinh quyển thế giới Kiên Giang do UNESCO công nhận. Giữ bãi biển sạch là giữ nơi sống cho nhiều loài.',
+    'San hô là sinh vật sống. Giẫm lên hoặc bẻ san hô có thể khiến chúng mất nhiều năm để hồi phục.',
+    'Nếu thùng rác ở bãi biển đã đầy, hãy mang rác về nơi có thùng rác thay vì để lại trên cát.'
+  ]
+};
+
+var TIERS = [
+  {min:0,   name:'Người dọn tập sự',    color:'#E0C58A', desc:'Bạn vừa bắt đầu. Mỗi mảnh rác nhặt lên là một bước giữ biển sạch.'},
+  {min:200, name:'Chiến binh bãi cát',  color:'#1FB5A8', desc:'Tay nhanh, mắt tinh. Bãi cát sạch hơn nhờ bạn.'},
+  {min:450, name:'Vệ sĩ san hô',        color:'#FF6F59', desc:'Bạn dọn nhanh và chính xác. Biển sạch hơn nhờ những cú chạm của bạn.'},
+  {min:750, name:'Người giữ biển',      color:'#FBEBC6', desc:'Một bãi biển sạch và an toàn cho mọi loài. Bạn làm rất tốt.'}
+];
+
+function $(id){ return document.getElementById(id); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+
+var field = $('field');
+var state = 'idle';
+var items = [];
+var score=0, collected=0, mistakes=0, missed=0, streak=0, maxStreak=0;
+var timeLeft=GAME_MS, spawnTimer=0, last=0, raf=0, cdTimer=0;
+var wildTaps = {crab:0, shell:0, star:0};
+var best = 0;
+var seen = new Set();
+var shownScore=-1, shownSec=-1, shownStreak=-1;
+
+try { best = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+function saveBest(){ try { localStorage.setItem(KEY, String(best)); } catch(e) {} }
+
+/* waves */
+function wavePath(base, amp, close){
+  var d = 'M0 '+base+' q50 '+(-amp*2)+' 100 0';
+  for (var i=1;i<24;i++) d += ' t100 0';
+  return close ? d+' V0 H0 Z' : d;
+}
+function makeWaves(el){
+  el.innerHTML =
+    '<svg class="wv wv-back" width="2400" height="46" viewBox="0 0 2400 46" aria-hidden="true"><path class="w-back" d="'+wavePath(31,10,true)+'"/></svg>'+
+    '<svg class="wv wv-front" width="2400" height="46" viewBox="0 0 2400 46" aria-hidden="true"><path class="w-front" d="'+wavePath(26,12,true)+'"/><path class="w-foam" d="'+wavePath(26,12,false)+'"/></svg>';
+}
+Array.prototype.forEach.call(document.querySelectorAll('.waves'), makeWaves);
+
+function show(id){
+  ['sStart','sPlay','sEnd'].forEach(function(s){ $(s).hidden = (s !== id); });
+}
+
+function renderBest(){
+  var el = $('bestLine');
+  if (best > 0){ el.hidden = false; el.textContent = 'Kỷ lục của bạn: ' + best + ' điểm'; }
+  else { el.hidden = true; }
+}
+
+/* game flow */
+function resetGame(){
+  clearTimeout(cdTimer);
+  cancelAnimationFrame(raf);
+  Array.prototype.forEach.call(field.querySelectorAll('.item,.floaty'), function(n){ n.remove(); });
+  items = [];
+  score=0; collected=0; mistakes=0; missed=0; streak=0; maxStreak=0;
+  wildTaps = {crab:0, shell:0, star:0};
+  timeLeft = GAME_MS;
+  shownScore=-1; shownSec=-1; shownStreak=-1;
+  $('sPlay').classList.remove('low');
+  updateHud();
+}
+
+function startCountdown(){
+  resetGame();
+  show('sPlay');
+  state = 'countdown';
+  var n = 3;
+  var cd = $('cd');
+  $('cdNum').textContent = n;
+  cd.hidden = false;
+  function step(){
+    n--;
+    if (n > 0){ $('cdNum').textContent = n; cdTimer = setTimeout(step, 700); }
+    else { cd.hidden = true; beginPlay(); }
+  }
+  cdTimer = setTimeout(step, 700);
+}
+
+function beginPlay(){
+  state = 'playing';
+  timeLeft = GAME_MS;
+  spawnTimer = 250;
+  last = performance.now();
+  raf = requestAnimationFrame(tick);
+}
+
+function tick(now){
+  if (state !== 'playing') return;
+  var dt = now - last;
+  last = now;
+  if (dt > 100) dt = 100;
+  timeLeft -= dt;
+
+  for (var i = items.length-1; i >= 0; i--){
+    var it = items[i];
+    it.age += dt;
+    var p = it.age / it.life;
+    if (p >= 1){ expire(it, i); }
+    else if (p > 0.65){ it.el.style.opacity = (1 - (p-0.65)/0.35*0.75).toFixed(2); }
+  }
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0 && timeLeft > 600){
+    spawn();
+    var f = 1 - timeLeft/GAME_MS;
+    spawnTimer = lerp(900, 470, f) * (0.85 + Math.random()*0.3);
+  }
+
+  updateHud();
+  if (timeLeft <= 0){ endGame(); return; }
+  raf = requestAnimationFrame(tick);
+}
+
+function expire(it, idx){
+  items.splice(idx, 1);
+  if (it.kind === 'trash'){ missed++; it.el.classList.add('drift'); }
+  else { it.el.classList.add('fade'); }
+  setTimeout(function(){ it.el.remove(); }, 450);
+}
+
+function spawn(){
+  if (items.length >= 7) return;
+  var f = 1 - timeLeft/GAME_MS;
+  var trashActive = items.filter(function(o){ return o.kind === 'trash'; }).length;
+  var wild = trashActive > 0 && Math.random() < lerp(0.22, 0.38, f);
+  var def = wild ? WILD[Math.floor(Math.random()*WILD.length)] : TRASH[Math.floor(Math.random()*TRASH.length)];
+
+  var rect = field.getBoundingClientRect();
+  var W = rect.width, H = rect.height;
+  var S = Math.round(Math.max(56, Math.min(72, W*0.15)));
+  var pad = 6, topPad = 44;
+  var x = pad, y = topPad, ok = false;
+  for (var a = 0; a < 14; a++){
+    x = pad + Math.random()*Math.max(0, W - S - 2*pad);
+    y = topPad + Math.random()*Math.max(0, H - S - topPad - pad);
+    ok = items.every(function(o){ return Math.hypot(o.x - x, o.y - y) > S*1.1; });
+    if (ok) break;
+  }
+  if (!ok) return;
+
+  var el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'item ' + (wild ? 'wild' : 'trash') + (def.type === 'crab' ? ' crab' : '');
+  el.setAttribute('aria-label', (wild ? 'Sinh vật biển, đừng chạm: ' : 'Rác nhựa: ') + def.name);
+  el.style.width = S + 'px';
+  el.style.height = S + 'px';
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.setProperty('--r', (Math.random()*50 - 25).toFixed(0) + 'deg');
+  el.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#' + def.id + '"/></svg>';
+
+  var it = {el:el, kind: wild ? 'wild' : 'trash', type: def.type || '', x:x, y:y, S:S,
+            age:0, life: lerp(2300, 1500, f)};
+  el.addEventListener('pointerdown', function(ev){ ev.preventDefault(); tap(it); });
+  field.appendChild(el);
+  items.push(it);
+}
+
+function floaty(it, text, cls){
+  var n = document.createElement('span');
+  n.className = 'floaty ' + cls;
+  n.textContent = text;
+  n.style.left = (it.x + it.S/2 - 14) + 'px';
+  n.style.top = (it.y + 4) + 'px';
+  field.appendChild(n);
+  setTimeout(function(){ n.remove(); }, 850);
+}
+
+function vibrate(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e) {} }
+
+function tap(it){
+  if (state !== 'playing') return;
+  var idx = items.indexOf(it);
+  if (idx < 0) return;
+  items.splice(idx, 1);
+
+  if (it.kind === 'trash'){
+    var pts = 10 + 2*Math.min(streak, 10);
+    streak++;
+    if (streak > maxStreak) maxStreak = streak;
+    score += pts;
+    collected++;
+    floaty(it, '+' + pts, 'good');
+    it.el.classList.add('hit');
+    vibrate(15);
+  } else {
+    score = Math.max(0, score - 15);
+    mistakes++;
+    if (it.type) wildTaps[it.type]++;
+    streak = 0;
+    floaty(it, '−15', 'bad');
+    it.el.classList.add('oops');
+    field.classList.remove('shake','flash');
+    void field.offsetWidth;
+    field.classList.add('shake','flash');
+    setTimeout(function(){ field.classList.remove('flash'); }, 220);
+    vibrate(60);
+  }
+  setTimeout(function(){ it.el.remove(); }, 350);
+  updateHud();
+}
+
+function updateHud(){
+  if (score !== shownScore){ shownScore = score; $('scoreVal').textContent = score; }
+  var sec = Math.max(0, Math.ceil(timeLeft/1000));
+  if (sec !== shownSec){
+    shownSec = sec;
+    $('timeVal').textContent = sec;
+    $('sPlay').classList.toggle('low', sec <= 10 && state === 'playing');
+  }
+  if (streak !== shownStreak){ shownStreak = streak; $('streakVal').textContent = streak; }
+  $('barFill').style.transform = 'scaleX(' + Math.max(0, Math.min(1, timeLeft/GAME_MS)).toFixed(4) + ')';
+}
+
+/* end of game */
+function tierFor(s){
+  var t = 0;
+  for (var i = 0; i < TIERS.length; i++){ if (s >= TIERS[i].min) t = i; }
+  return t;
+}
+
+function badgeSvg(t){
+  var tier = TIERS[t], n = t + 1, stars = '';
+  for (var i = 0; i < n; i++){
+    stars += '<use href="#s-mini" x="' + (61 - n*8 + i*16) + '" y="40" width="14" height="14" fill="' + tier.color + '"/>';
+  }
+  var ring = (t === 3) ? '#1FB5A8' : '#0B1F3A';
+  var rw = (t === 3) ? 5 : 3;
+  return '<svg viewBox="0 0 120 140" width="112" height="130" role="img" aria-label="Huy hiệu ' + tier.name + '">' +
+    '<path d="M60 6 L108 24 V68 C108 100 86 124 60 134 C34 124 12 100 12 68 V24 Z" fill="' + tier.color + '" stroke="' + ring + '" stroke-width="' + rw + '" stroke-linejoin="round"/>' +
+    '<path d="M60 17 L98 31 V68 C98 94 80 113 60 122 C40 113 22 94 22 68 V31 Z" fill="#0B1F3A"/>' +
+    stars +
+    '<path d="M36 78 q8 -12 16 0 t16 0 t16 0" fill="none" stroke="' + tier.color + '" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M36 94 q8 -12 16 0 t16 0 t16 0" fill="none" stroke="' + tier.color + '" stroke-width="5" stroke-linecap="round" opacity=".55"/>' +
+    '</svg>';
+}
+
+function pickFact(){
+  var pool = FACTS.general, label = 'Bạn có biết?';
+  if (mistakes > 0){
+    var top = 'crab';
+    ['crab','shell','star'].forEach(function(k){ if (wildTaps[k] > wildTaps[top]) top = k; });
+    if (wildTaps[top] > 0){
+      pool = FACTS[top];
+      label = 'Vì sao nên để yên ' + WILD_NAME[top] + '?';
+    }
+  }
+  var fresh = pool.filter(function(f){ return !seen.has(f); });
+  if (!fresh.length){ pool.forEach(function(f){ seen.delete(f); }); fresh = pool.slice(); }
+  var f = fresh[Math.floor(Math.random()*fresh.length)];
+  seen.add(f);
+  return {label:label, text:f};
+}
+
+function endGame(){
+  state = 'over';
+  cancelAnimationFrame(raf);
+  items.forEach(function(it){ it.el.remove(); });
+  items = [];
+  $('sPlay').classList.remove('low');
+
+  var t = tierFor(score);
+  var isRecord = score > best && score > 0;
+  if (isRecord){ best = score; saveBest(); }
+
+  $('badge').innerHTML = badgeSvg(t);
+  $('badgeName').textContent = TIERS[t].name;
+  $('badgeDesc').textContent = TIERS[t].desc;
+  $('endScore').textContent = score;
+
+  var rec = $('endRec');
+  if (isRecord){ rec.hidden = false; rec.textContent = 'Kỷ lục mới!'; }
+  else if (best > 0){ rec.hidden = false; rec.textContent = 'Kỷ lục của bạn: ' + best; }
+  else { rec.hidden = true; }
+
+  $('stCollected').textContent = collected;
+  $('stMist').textContent = mistakes;
+  $('stMissed').textContent = missed;
+
+  var ach = [];
+  if (mistakes === 0 && collected >= 12) ach.push('Tay chuẩn: không chạm nhầm');
+  if (maxStreak >= 10) ach.push('Chuỗi vàng: ' + maxStreak + ' lần liên tiếp');
+  if (missed <= 3 && collected >= 15) ach.push('Bãi sạch: ít rác trôi ra biển');
+  var achEl = $('ach');
+  achEl.innerHTML = ach.map(function(a){ return '<li>' + a + '</li>'; }).join('');
+  achEl.hidden = ach.length === 0;
+
+  var fact = pickFact();
+  $('factLabel').textContent = fact.label;
+  $('factText').textContent = fact.text;
+
+  show('sEnd');
+  $('sEnd').scrollTop = 0;
+  try { $('badgeName').focus({preventScroll:true}); } catch(e) {}
+}
+
+field.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+$('startBtn').addEventListener('click', startCountdown);
+$('replayBtn').addEventListener('click', startCountdown);
+$('homeBtn').addEventListener('click', function(){ state = 'idle'; renderBest(); show('sStart'); });
+
+renderBest();
+})();
+</script>
